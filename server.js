@@ -3,13 +3,14 @@ import path from "node:path";
 import session from "express-session";
 import passport from "passport";
 import userRoutes from "./routes/userRoutes.js"
+import posRoutes from "./routes/posRoutes.js"
 import "./middleware/passportConfig.js"
 const app = express();
 
 const port = 3000;
 
 app.set("view engine", "ejs");
-app.set("views", path.join(import.meta.dirname,"public"));
+app.set("views", path.join(import.meta.dirname,"views"));
 
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
@@ -34,6 +35,8 @@ app.get("/.well-known/appspecific/com.chrome.devtools.json", (req, res) => {
 });
 
 app.use("/",userRoutes);
+
+app.use("/", posRoutes);
 
 app.listen(port, ()=>{
     console.log("Listeing at "+port);

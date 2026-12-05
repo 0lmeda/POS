@@ -4,21 +4,52 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>passcode</title>
+    <link rel="stylesheet" href="../css/passcode.css">
 </head>
 <body>
-    <div class="container">
+    <div class="passcode">
         <h1>Passcode</h1>
-        <div class="passcodeContainer">
-            <button class="btn">0</button>
-            <button class="btn">1</button>
-            <button class="btn">2</button>
-            <button class="btn">3</button>
-            <button class="btn"></button>
-            <button class="btn"></button>
-            <button class="btn"></button>
-            <button class="btn"></button>
-            <button class="btn"></button>
-        </div>
+        <form action="/passcode" method="POST">
+            <input type="password" id="display" name="passcode" placeholder="0" readonly>
+
+            <div class="keypad">
+                <button type="button" class="btnNumber">1</button>
+                <button  type="button" class="btnNumber">2</button>
+                <button type="button" class="btnNumber">3</button>
+                <button type="button" class="btnNumber">4</button>
+                <button  type="button" class="btnNumber">5</button>
+                <button  type="button" class="btnNumber">6</button>
+                <button  type="button" class="btnNumber">7</button>
+                <button  type="button" class="btnNumber">8</button>
+                <button  type="button" class="btnNumber">9</button>
+                <button  type="button" class="btnNumber">0</button>
+                <button type="button" class="btnClear">clear</button>
+                <button class="btnEnter" type="submit">Enter</button>
+            </div>
+        </form>
+        
+
+
     </div>
+<script>
+    const display = document.querySelector('#display');
+    const buttons = document.querySelectorAll(".btnNumber");
+    const btnClear = document.querySelector('.btnClear');
+
+    btnClear.addEventListener('click', () =>{
+        display.value ="";
+    });
+    
+    buttons.forEach(button => {
+        button.addEventListener("click", () =>{
+            if(display.value.length < 4){
+                display.value += button.textContent.trim();
+            }
+        })
+    })
+
+    
+</script>
 </body>
+
 </html>

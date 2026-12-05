@@ -1,4 +1,5 @@
-const net = require("net");
+import net from "net";
+
 
 const printer = net.createConnection({
     host :"192.168.1.251",
@@ -13,7 +14,7 @@ printer.on("connect", () =>{
     printer.write("\x1B\x61\x01");
     printer.write("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
     printer.write("Muelle 37 Stadium\n");
-    printer.write("100fuegos");
+    printer.write("Esto es un test chief");
     printer.write("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
 
     printer.write("\x1D\x56\x00");
