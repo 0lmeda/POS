@@ -1,7 +1,27 @@
 [
     {
         "id": 1,
-        "name": "Taco Carne Asada",
-        "price": 3.25
+        "name": "Orden Bisteck",
+        "price": 7.00
+    },
+    {
+        "id": 2,
+        "name": "Orden Al Pastor",
+        "price": 7.00
+    },
+    {
+        "id": 3,
+        "name": "Orden Al Vapor",
+        "price": 5.00
+    },
+    {
+        "id": 4,
+        "name":"Hot Dog",
+        "price": 3.00
+    },
+    {
+        "id":5,
+        "name": "Combo HotDog",
+        "price": 7.00
     }
 ]
