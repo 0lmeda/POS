@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order</title>
+</head>
+<body>
+    <div class="orderContainer">
+        <section class="orderSection">
+            <div class="orderInformation">
+
+            </div>
+            <div class="itemsContainer">
+                <ul id="check">
+                </ul>
+            </div>
+
+            <div class="orderSummary">
+                <p>Subtotal: $<span id="subtotal">0.00</span></p>
+                <p>Tax: $<span id="tax">0.00</span></p>
+                <p>Total: $<span id="total">0.00</span></p>
+            </div>
+        </section>
+        <section class="itemsSection">
+            <ul>
+                <% items.forEach(item =>{ %>
+
+                    
+                <li> <button type="button" class="itemButton" data-id="<%=item.id%>" data-name="<%=item.name%>" data-price="<%=item.price%>"> <%= item.name %>  </button>>  </li>
+                <% }); %>
+            </ul>
+        </section>
+    </div>
+
+
+    <script>
+        const currentCheck = [];
+        const buttons = document.querySelectorAll(".itemButton");
+
+        buttons.forEach(button =>{
+            button.addEventListener("click",() =>{
+                
+                const item = {
+                    id: Number(button.dataset.id),
+                    name: button.dataset.name,
+                    price: Number(button.dataset.price),
+                    quantity: 1
+                };
+
+                addItem(item);
+            })
+        })
+
+        function addItem(item){
+            const existingItem = currentCheck.find(i => i.id === item.id);
+            
+            if(existingItem){
+                existingItem.quantity++;
+            }else{
+                currentCheck.push(item);
+            }
+
+            renderCheck();
+            updateTotal();
+        }
+
+        function renderCheck(){
+            const check = document.getElementById("check");
+
+            check.innerHTML ="";
+            currentCheck.forEach(item =>{
+                const li = document.createElement("li");
+
+                li.textContent = `${item.quantity}x ${item.name} - $${(item.price * item.quantity).toFixed(2)}`;
+
+
+                check.appendChild(li);
+            });
+        }
+
+        let latestRequest = 0;
+
+        async function updateTotal(){
+            const requestID = ++latestRequest;
+
+            const response = await fetch("/calculate",{
+                method: "POST",
+                headers:{
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    items:currentCheck.map(item=>({
+                        id:item.id,
+                        quantity: item.quantity
+                    }))
+                })
+            })
+
+            const result = await response.json();
+
+            document.getElementById("subtotal").textContent = result.subtotal.toFixed(2);
+            document.getElementById("tax").textContent = result.tax.toFixed(2);
+            document.getElementById("total").textContent = result.total.toFixed(2);
+        }
+    </script>
+</body>
+</html>
