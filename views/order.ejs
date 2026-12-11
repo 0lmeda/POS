@@ -20,6 +20,40 @@
                 <p>Subtotal: $<span id="subtotal">0.00</span></p>
                 <p>Tax: $<span id="tax">0.00</span></p>
                 <p>Total: $<span id="total">0.00</span></p>
+                <button type="button" class="cashButton" id="cashButton">Cash</button>
+
+                <dialog id="cashModal">
+                    <form method="dialog" id="cashForm">
+                        <h3>Enter Cash Amount</h3>
+                        <label for="cashInput">Amount ($):</label>
+                        <input type="text" id="cashInput" name="amount" placeholder="0.00" readonly>
+
+                        <div class="keypad">
+                            <button type="button" class="btnNumber">1</button>
+                            <button type="button" class="btnNumber">2</button>
+                            <button type="button" class="btnNumber">3</button>
+                            <button type="button" class="btnNumber">4</button>
+                            <button type="button" class="btnNumber">5</button>
+                            <button type="button" class="btnNumber">6</button>
+                            <button type="button" class="btnNumber">7</button>
+                            <button type="button" class="btnNumber">8</button>
+                            <button type="button" class="btnNumber">9</button>
+                            <button type="button" class="btnNumber">0</button>
+                            <button type="button" class="btnNumber">.</button>
+                            <button type="button" class="btnClear">Clear</button>
+                            <button type="button" class="btnEnter">Enter</button>
+                            <button type="button" class="btnCancel">Cancel</button>
+                        </div>
+                    </form>
+
+                </dialog>
+
+                <dialog id="changeModal">
+                    <h3>Change: </h3>
+                    <P>Change: $ <span id="changeP">0.00</span></P>
+                </dialog>
+
+                <button type="button" class="cardButton" id="cardButton">Card</button>
             </div>
         </section>
         <section class="itemsSection">
@@ -35,12 +69,82 @@
 
 
     <script>
+        
+        const cashButton = document.getElementById('cashButton');
+        const cashModal = document.getElementById('cashModal');
+        const cashForm = document.getElementById('cashForm');
+        const cashInput = document.getElementById('cashInput');
+        cashButton.addEventListener('click', ()=>{
+            cashInput.value = '';
+            cashModal.showModal();
+            cashInput.focus();
+        });
+
+
+        const cardButton = document.getElementById('cardButton');
+        const changeModal = document.getElementById('changeModal')
+
+        cardButton.addEventListener('click', async()=>{
+            const check = await checkOut('card');
+            
+   
+
+            location.reload();
+        });
+
+
+
+        const numberButtons = document.querySelectorAll('.btnNumber');
+
+        numberButtons.forEach(button =>{
+            button.addEventListener('click',()=>{
+                cashInput.value += button.textContent.trim();
+            })
+        });
+
+        const clearButton = document.querySelector('.btnClear');
+        const cancelButton = document.querySelector('.btnCancel');
+        const enterButton = document.querySelector('.btnEnter');
+        const changeP = document.getElementById('changeP');
+
+
+        enterButton.addEventListener('click', async()=>{
+
+            try{
+                const check = await checkOut("cash");
+
+
+                changeP.textContent = check.change.toFixed(2);
+                cashModal.close();
+                changeModal.showModal();
+
+                setTimeout(() =>{
+                    location.reload();
+                }, 10000);
+
+            }catch(error){
+                console.error(error);
+            }
+        });
+
+        clearButton.addEventListener('click',()=>{
+            cashInput.value = '';
+        });
+
+        cancelButton.addEventListener('click',()=>{
+            cashModal.close();
+        });
+
+        
+
         const currentCheck = [];
         const buttons = document.querySelectorAll(".itemButton");
 
         buttons.forEach(button =>{
             button.addEventListener("click",() =>{
                 
+
+
                 const item = {
                     id: Number(button.dataset.id),
                     name: button.dataset.name,
@@ -50,7 +154,7 @@
 
                 addItem(item);
             })
-        })
+        });
 
         function addItem(item){
             const existingItem = currentCheck.find(i => i.id === item.id);
@@ -81,6 +185,36 @@
 
         let latestRequest = 0;
 
+
+
+
+        
+
+        async function checkOut(paymentMethod){
+
+            const response = await fetch('/checkout', {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    items: currentCheck.map(item => ({
+                        id: item.id,
+                        quantity: item.quantity
+                    })),
+                    paymentMethod: paymentMethod,
+                    cashReceived: paymentMethod === "cash"
+                        ? Number(cashInput.value)
+                        : null
+                })
+            });
+
+
+            const result = await response.json();
+
+            return result;
+        }
+
         async function updateTotal(){
             const requestID = ++latestRequest;
 
@@ -95,13 +229,14 @@
                         quantity: item.quantity
                     }))
                 })
-            })
+            });
 
             const result = await response.json();
 
             document.getElementById("subtotal").textContent = result.subtotal.toFixed(2);
             document.getElementById("tax").textContent = result.tax.toFixed(2);
             document.getElementById("total").textContent = result.total.toFixed(2);
+            
         }
     </script>
 </body>

@@ -5,6 +5,7 @@ import { requireEmployee } from "../middleware/posAuth.js";
 import { requireAuth } from "../middleware/auth.js";
 import { checkPasscode } from "../controllers/passcodeController.js";
 import { getAllItems, calculateOrder } from "../services/posOrderService.js";
+import { payOrder, payCard } from "../controllers/posOrderController.js";
 const router = express.Router();
 
 router.get("/pos", requireAuth,(req,res)=>{
@@ -44,6 +45,31 @@ router.post("/calculate", requireAuth, requireEmployee, async(req,res,next)=>{
     }catch(error){
         console.log(error);
     }
+});
+
+
+router.post('/checkout', requireAuth,requireEmployee, async(req,res,next)=>{
+        const {items, paymentMethod, cashReceived}=req.body;
+        const employeeId = req.session.employee.id;
+        if(paymentMethod === 'cash'){
+            try{
+
+
+
+                // const price = await calculateOrder(items);
+                
+                const payment = await payOrder(items,cashReceived, employeeId);
+
+                return res.status(200).json(payment);
+            }catch(error){
+                console.error(error);
+            }
+        }else{
+            const payment = await payCard(items,employeeId);
+
+            return res.status(200).json(payment);
+        }
+
 });
 
 export default router;
